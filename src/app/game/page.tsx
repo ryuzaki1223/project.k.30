@@ -15,8 +15,6 @@ import { SaviorBossIcon } from '@/components/icons/SaviorBossIcon';
 import { HealthIcon } from '@/components/icons/HealthIcon';
 import { ShieldIcon } from '@/components/icons/ShieldIcon';
 import type { GameObject, PowerUp, Enemy } from '@/types';
-import { adjustDifficulty } from '@/ai/flows/dynamic-difficulty-tuning';
-import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from '@/components/ui/progress';
@@ -66,7 +64,6 @@ const planetLevels = [
 
 export default function AstroDefenderPage() {
   const [gameState, setGameState] = useState<GameState>('menu');
-  const { toast } = useToast();
 
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   
@@ -79,13 +76,11 @@ export default function AstroDefenderPage() {
   const [bullets, setBullets] = useState<GameObject[]>([]);
   const [enemyBullets, setEnemyBullets] = useState<GameObject[]>([]);
   const [powerUps, setPowerUps] = useState<PowerUp[]>([]);
-  const [isLoading, setIsLoading] = useState({ ai: false });
   const [boss, setBoss] = useState<Enemy | null>(null);
   const [showBossWarning, setShowBossWarning] = useState(false);
   const bossLevel = useRef(1);
   
   const [enemySpawnDelay, setEnemySpawnDelay] = useState(difficultySettings.medium.initialSpawnDelay);
-  const [difficultyExplanation, setDifficultyExplanation] = useState("");
 
   const keysPressed = useRef<Record<string, boolean>>({});
   const mouseX = useRef(GAME_WIDTH / 2);
@@ -121,23 +116,11 @@ export default function AstroDefenderPage() {
     setGameState('playing');
   }, [difficulty]);
   
-  const handleGameOver = useCallback(async () => {
+  const handleGameOver = useCallback(() => {
     setGameState('gameOver');
     if (shieldTimeoutRef.current) clearTimeout(shieldTimeoutRef.current);
     if (shieldIntervalRef.current) clearInterval(shieldIntervalRef.current);
-   
-    setIsLoading({ ai: true });
-          
-    const { minSpawnDelay, maxSpawnDelay } = difficultySettings[difficulty];
-    adjustDifficulty({ playerScore: score, enemySpawnDelay, playerHealth, minSpawnDelay, maxSpawnDelay })
-      .then(res => {
-        setEnemySpawnDelay(res.adjustedEnemySpawnDelay);
-        setDifficultyExplanation(res.explanation);
-      })
-      .catch(() => toast({ variant: "destructive", title: "Error", description: "AI difficulty tuner failed." }))
-      .finally(() => setIsLoading({ ai: false }));
-
-  }, [score, enemySpawnDelay, playerHealth, toast, difficulty]);
+  }, []);
 
   const gameLoop = useCallback(() => {
     if (gameState !== 'playing') return;
@@ -506,9 +489,7 @@ export default function AstroDefenderPage() {
           {gameState === 'gameOver' && (
              <GameOverScreen
               score={score}
-              isLoading={isLoading.ai}
               onRestart={resetGame}
-              aiExplanation={difficultyExplanation}
             />
           )}
         </AnimatePresence>
@@ -516,7 +497,5 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
-
-    
 
     

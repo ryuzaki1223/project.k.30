@@ -5,16 +5,13 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Zap } from 'lucide-react';
 
 interface GameOverScreenProps {
   score: number;
-  isLoading: boolean;
   onRestart: () => void;
-  aiExplanation: string;
 }
 
-const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, isLoading, onRestart, aiExplanation }) => {
+const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestart }) => {
   return (
     <motion.div
       initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
@@ -29,18 +26,6 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, isLoading, onRes
           <p className="text-5xl font-bold text-primary">{score}</p>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
-            <div className="flex justify-center items-center h-24">
-              <Loader2 className="animate-spin" />
-            </div>
-          ) : (
-            aiExplanation && (
-               <div className="mt-6 text-left p-3 bg-secondary rounded-lg border border-border">
-                  <h4 className="font-semibold flex items-center gap-2"><Zap size={16} className="text-primary"/> AI Difficulty Tuning:</h4>
-                  <p className="text-sm text-muted-foreground mt-1">{aiExplanation}</p>
-               </div>
-            )
-          )}
         </CardContent>
         <CardFooter className="flex justify-center">
           <Button size="lg" onClick={onRestart}>
