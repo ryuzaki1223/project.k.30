@@ -141,7 +141,12 @@ export default function AstroDefenderPage() {
     setGameState('gameOver');
     if (shieldTimeoutRef.current) clearTimeout(shieldTimeoutRef.current);
     if (shieldIntervalRef.current) clearInterval(shieldIntervalRef.current);
-  }, []);
+
+    const highScore = parseInt(localStorage.getItem('highScore') || '0', 10);
+    if (score > highScore) {
+      localStorage.setItem('highScore', score.toString());
+    }
+  }, [score]);
 
   const gameLoop = useCallback(() => {
     if (gameState !== 'playing') return;

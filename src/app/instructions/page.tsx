@@ -46,6 +46,9 @@ export default function WelcomePage() {
         <Link href="/game" passHref>
           <Button size="lg" variant="default">READY UP</Button>
         </Link>
+        <Link href="/levels" passHref>
+          <Button size="lg" variant="secondary">Levels</Button>
+        </Link>
         <Link href="/store" passHref>
           <Button size="lg" variant="secondary">Select Ship</Button>
         </Link>

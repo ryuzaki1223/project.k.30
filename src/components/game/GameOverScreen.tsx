@@ -5,6 +5,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import Link from 'next/link';
 
 interface GameOverScreenProps {
   score: number;
@@ -42,10 +43,15 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestart }) => 
         </CardHeader>
         <CardContent>
         </CardContent>
-        <CardFooter className="flex justify-center">
+        <CardFooter className="flex flex-col sm:flex-row justify-center gap-4">
           <Button size="lg" onClick={onRestart}>
             Restart Mission
           </Button>
+          <Link href="/levels" passHref>
+             <Button size="lg" variant="secondary">
+                View Levels
+            </Button>
+          </Link>
         </CardFooter>
       </Card>
     </motion.div>
@@ -53,5 +59,3 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestart }) => 
 };
 
 export default GameOverScreen;
-
-    
