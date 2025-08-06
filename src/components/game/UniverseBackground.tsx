@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 interface StarProps {
   id: number;
@@ -86,7 +86,7 @@ const UniverseBackground = ({ animate }: { animate: boolean }) => {
     setPlanets(initialPlanets);
   }, []);
 
-  const moveElements = () => {
+  const moveElements = useCallback(() => {
     setStars(prevStars => 
       prevStars.map(star => {
         let newY = star.y + star.size * 0.05;
@@ -108,7 +108,7 @@ const UniverseBackground = ({ animate }: { animate: boolean }) => {
       })
     );
     animationFrameRef.current = requestAnimationFrame(moveElements);
-  };
+  }, []);
 
   useEffect(() => {
     if (animate) {
@@ -123,7 +123,7 @@ const UniverseBackground = ({ animate }: { animate: boolean }) => {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [animate]);
+  }, [animate, moveElements]);
 
   return (
     <div className="absolute inset-0 w-full h-full bg-slate-900 overflow-hidden">

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 interface CelestialObject {
   id: number;
@@ -60,7 +60,7 @@ const PlanetaryBackground = ({ animate, planetColor, ringColor }: { animate: boo
 
   }, [planetColor, ringColor]);
 
-  const moveElements = () => {
+  const moveElements = useCallback(() => {
     setStars(prevStars => 
       prevStars.map(star => {
         let newY = star.y + star.size * 0.03;
@@ -80,7 +80,7 @@ const PlanetaryBackground = ({ animate, planetColor, ringColor }: { animate: boo
         return { ...p, y: newY };
       });
     animationFrameRef.current = requestAnimationFrame(moveElements);
-  };
+  }, []);
 
   useEffect(() => {
     if (animate) {
@@ -95,7 +95,7 @@ const PlanetaryBackground = ({ animate, planetColor, ringColor }: { animate: boo
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [animate]);
+  }, [animate, moveElements]);
 
   return (
     <div className="absolute inset-0 w-full h-full bg-slate-900 overflow-hidden">
