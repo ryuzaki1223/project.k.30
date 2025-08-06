@@ -45,37 +45,41 @@ const textToSpeechMultiFlow = ai.defineFlow(
     outputSchema: TextToSpeechMultiOutputSchema,
   },
   async ({ sounds }) => {
-    const outputSounds: Record<string, { key: string; media: string }> = {};
-    
-    // This is not ideal, but it's a workaround for concurrent requests causing rate limit issues
-    for (const sound of sounds) {
-        const { media } = await ai.generate({
-            model: googleAI.model('gemini-2.5-flash-preview-tts'),
-            config: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-                voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: 'Algenib' },
-                },
+    const soundPromises = sounds.map(async (sound) => {
+      const { media } = await ai.generate({
+        model: googleAI.model('gemini-2.5-flash-preview-tts'),
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Algenib' },
             },
-            },
-            prompt: sound.text,
-        });
+          },
+        },
+        prompt: sound.text,
+      });
 
-        if (!media) {
-            throw new Error(`no media returned for sound key: ${sound.key}`);
-        }
-        const audioBuffer = Buffer.from(
-            media.url.substring(media.url.indexOf(',') + 1),
-            'base64'
-        );
-        const wavData = await toWav(audioBuffer);
-        
-        outputSounds[sound.key] = {
-            key: sound.key,
-            media: 'data:audio/wav;base64,' + wavData,
-        };
-    }
+      if (!media) {
+        throw new Error(`no media returned for sound key: ${sound.key}`);
+      }
+      const audioBuffer = Buffer.from(
+        media.url.substring(media.url.indexOf(',') + 1),
+        'base64'
+      );
+      const wavData = await toWav(audioBuffer);
+
+      return {
+        key: sound.key,
+        media: 'data:audio/wav;base64,' + wavData,
+      };
+    });
+
+    const results = await Promise.all(soundPromises);
+    
+    const outputSounds: Record<string, { key: string; media: string }> = {};
+    results.forEach(result => {
+        outputSounds[result.key] = result;
+    });
 
     return {
       sounds: outputSounds,

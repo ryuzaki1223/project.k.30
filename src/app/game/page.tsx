@@ -124,7 +124,7 @@ export default function AstroDefenderPage() {
       const response = await textToSpeechMulti(soundRequests);
       setSounds(response.sounds);
     } catch (error) {
-      console.error(`Failed to generate sounds:`, error);
+      console.error(`Failed to generate sounds, gameplay will continue without them. Error:`, error);
     }
   }, []);
 
