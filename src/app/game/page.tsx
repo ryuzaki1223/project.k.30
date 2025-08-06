@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from '@/components/ui/progress';
 import Link from 'next/link';
-import { textToSpeech, TextToSpeechOutput } from '@/ai/flows/tts-flow';
+import { textToSpeechMulti, TextToSpeechMultiInput, TextToSpeechMultiOutput } from '@/ai/flows/tts-multi-sound-flow';
 
 
 const GAME_WIDTH = 480;
@@ -80,7 +80,7 @@ export default function AstroDefenderPage() {
   const [boss, setBoss] = useState<Enemy | null>(null);
   const [showBossWarning, setShowBossWarning] = useState(false);
   
-  const [sounds, setSounds] = useState<Record<string, TextToSpeechOutput & { el: HTMLAudioElement | null }>>({});
+  const [sounds, setSounds] = useState<TextToSpeechMultiOutput["sounds"]>({});
 
   const bossLevel = useRef(1);
   const [enemySpawnDelay, setEnemySpawnDelay] = useState(difficultySettings.medium.initialSpawnDelay);
@@ -112,22 +112,20 @@ export default function AstroDefenderPage() {
   }, []);
 
   const generateSounds = useCallback(async () => {
-    const soundTexts = {
-      bossWarning: "Warning, a powerful enemy is approaching",
-      shoot: "pew",
-      explosion: "boom",
-      powerup: "ding"
+    const soundRequests: TextToSpeechMultiInput = {
+      sounds: [
+        { key: "bossWarning", text: "Warning, a powerful enemy is approaching" },
+        { key: "shoot", text: "pew" },
+        { key: "explosion", text: "boom" },
+        { key: "powerup", text: "ding" },
+      ]
     };
-    const loadedSounds: Record<string, any> = {};
-    for (const [key, text] of Object.entries(soundTexts)) {
-      try {
-        const response = await textToSpeech(text);
-        loadedSounds[key] = response;
-      } catch (error) {
-        console.error(`Failed to generate sound for ${key}:`, error);
-      }
+    try {
+      const response = await textToSpeechMulti(soundRequests);
+      setSounds(response.sounds);
+    } catch (error) {
+      console.error(`Failed to generate sounds:`, error);
     }
-    setSounds(loadedSounds as any);
   }, []);
 
   useEffect(() => {
@@ -579,5 +577,3 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
-
-    
