@@ -68,7 +68,7 @@ export default function StorePage() {
             </Card>
             <div className="flex gap-4 mt-6">
                 <Button size="lg" onClick={handleStartGame}>
-                    Start Mission
+                    READY UP
                 </Button>
                 <Button size="lg" variant="secondary" onClick={() => router.push('/instructions')}>
                     How to Play
