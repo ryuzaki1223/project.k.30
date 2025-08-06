@@ -465,9 +465,6 @@ export default function AstroDefenderPage() {
             </div>
             <div className="flex flex-col gap-4 w-full">
               <Button size="lg" onClick={resetGame}>Start Mission</Button>
-              <Link href="/store" passHref>
-                <Button size="lg" variant="secondary" className="w-full">Select Ship</Button>
-              </Link>
               <Link href="/instructions" passHref>
                 <Button size="lg" variant="outline" className="w-full">Instructions</Button>
               </Link>
