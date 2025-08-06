@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from '@/components/ui/progress';
 import Link from 'next/link';
+import { textToSpeech } from '@/ai/flows/tts-flow';
 
 
 const GAME_WIDTH = 480;
@@ -78,6 +79,7 @@ export default function AstroDefenderPage() {
   const [powerUps, setPowerUps] = useState<PowerUp[]>([]);
   const [boss, setBoss] = useState<Enemy | null>(null);
   const [showBossWarning, setShowBossWarning] = useState(false);
+  const [bossWarningAudio, setBossWarningAudio] = useState<string | null>(null);
   const bossLevel = useRef(1);
   
   const [enemySpawnDelay, setEnemySpawnDelay] = useState(difficultySettings.medium.initialSpawnDelay);
@@ -92,6 +94,24 @@ export default function AstroDefenderPage() {
   const shieldTimeoutRef = useRef<NodeJS.Timeout>();
   const shieldIntervalRef = useRef<NodeJS.Timer>();
   const gameLoopRef = useRef<number>();
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+
+  useEffect(() => {
+    if (showBossWarning && bossWarningAudio && audioRef.current) {
+      audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+    }
+  }, [showBossWarning, bossWarningAudio]);
+
+  const triggerBossWarning = useCallback(async () => {
+    setShowBossWarning(true);
+    try {
+        const response = await textToSpeech("Warning, a powerful enemy is approaching");
+        setBossWarningAudio(response.media);
+    } catch (error) {
+        console.error('Failed to generate boss warning audio:', error);
+    }
+  }, []);
 
   const resetGame = useCallback(() => {
     setScore(0);
@@ -107,6 +127,7 @@ export default function AstroDefenderPage() {
     setPowerUps([]);
     setBoss(null);
     setShowBossWarning(false);
+    setBossWarningAudio(null);
     bossLevel.current = 1;
     setEnemySpawnDelay(difficultySettings[difficulty].initialSpawnDelay);
     lastPlayerShotTime.current = 0;
@@ -157,8 +178,8 @@ export default function AstroDefenderPage() {
     }
 
     const nextBossScore = bossLevel.current * BOSS_SPAWN_INTERVAL;
-    if (!boss && score >= nextBossScore - 10 && score < nextBossScore) {
-        setShowBossWarning(true);
+    if (!boss && !showBossWarning && score >= nextBossScore - 10 && score < nextBossScore) {
+        triggerBossWarning();
     }
 
      // Boss Spawning
@@ -328,7 +349,7 @@ export default function AstroDefenderPage() {
     });
 
     gameLoopRef.current = requestAnimationFrame(gameLoop);
-  }, [gameState, playerPos, bullets, enemies, enemyBullets, enemySpawnDelay, handleGameOver, playerHealth, playerHasShield, powerUps, difficulty, boss, score]);
+  }, [gameState, playerPos, bullets, enemies, enemyBullets, enemySpawnDelay, handleGameOver, playerHealth, playerHasShield, powerUps, difficulty, boss, score, showBossWarning, triggerBossWarning]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => { keysPressed.current[e.key] = true; };
@@ -444,6 +465,10 @@ export default function AstroDefenderPage() {
           </motion.div>
         )}
       </AnimatePresence>
+      
+      {bossWarningAudio && (
+        <audio ref={audioRef} src={bossWarningAudio} />
+      )}
 
       <div
         id="game-container"
@@ -517,5 +542,3 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
-
-    
