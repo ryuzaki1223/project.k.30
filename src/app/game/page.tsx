@@ -10,8 +10,9 @@ import GameUI from '@/components/game/GameUI';
 import GameOverScreen from '@/components/game/GameOverScreen';
 import { PlayerIcon } from '@/components/icons/PlayerIcon';
 import { EnemyIcon } from '@/components/icons/EnemyIcon';
-import { MonsterBossIcon } from '@/components/icons/MonsterBossIcon';
-import { SaviorBossIcon } from '@/components/icons/SaviorBossIcon';
+import { BossIcon1 } from '@/components/icons/BossIcon1';
+import { BossIcon2 } from '@/components/icons/BossIcon2';
+import { BossIcon3 } from '@/components/icons/BossIcon3';
 import { HealthIcon } from '@/components/icons/HealthIcon';
 import { ShieldIcon } from '@/components/icons/ShieldIcon';
 import type { GameObject, PowerUp, Enemy } from '@/types';
@@ -39,7 +40,7 @@ const ENEMY_SHOOT_DELAY = 1500;
 const BOSS_SHOOT_DELAY = 800;
 const POWERUP_SPAWN_DELAY = 10000;
 const MAX_PLAYER_HEALTH = 3;
-const BOSS_SPAWN_INTERVAL = 200;
+const BOSS_SPAWN_INTERVAL = 100;
 const SHIELD_DURATION = 10000;
 
 type GameState = 'menu' | 'playing' | 'gameOver';
@@ -51,7 +52,7 @@ const difficultySettings = {
   hard: { initialSpawnDelay: 80, minSpawnDelay: 30, maxSpawnDelay: 100, enemySpeed: 5 },
 };
 
-const bossIcons = [MonsterBossIcon, SaviorBossIcon];
+const bossIcons = [BossIcon1, BossIcon2, BossIcon3];
 const planetLevels = [
     { planetColor: '#A0AEC0' }, // Moon-like
     { planetColor: '#F59E0B' }, // Jupiter-like
@@ -430,7 +431,7 @@ export default function AstroDefenderPage() {
               <br />
               On mobile, drag to move and shoot.
               <br />
-              Survive the asteroid field and defeat the boss that appears every 200 points!
+              Survive the asteroid field and defeat the boss that appears every 100 points!
             </p>
             
             <div className="flex flex-col gap-4 mb-6">
@@ -527,3 +528,5 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
+
+    

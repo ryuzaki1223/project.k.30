@@ -20,7 +20,7 @@ export default function WelcomePage() {
         <CardContent>
             <div className="mt-4 p-4 border rounded-md">
                 <h3 className="text-xl font-bold mb-4">Objective</h3>
-                <p className="text-muted-foreground mb-6">Survive the asteroid field for as long as possible, destroy enemies, and defeat the powerful bosses that appear at every 200 points to achieve the highest score!</p>
+                <p className="text-muted-foreground mb-6">Survive the asteroid field for as long as possible, destroy enemies, and defeat the powerful bosses that appear at every 100 points to achieve the highest score!</p>
                 
                 <h3 className="text-xl font-bold mb-4">Controls</h3>
                 <ul className="space-y-3 text-muted-foreground">
@@ -36,7 +36,7 @@ export default function WelcomePage() {
 
                 <h3 className="text-xl font-bold mt-6 mb-4">The Boss</h3>
                  <ul className="space-y-3 text-muted-foreground">
-                    <li className="flex items-center gap-3"><Zap className="text-yellow-400"/> A powerful boss will appear every 200 points.</li>
+                    <li className="flex items-center gap-3"><Zap className="text-yellow-400"/> A powerful boss will appear every 100 points.</li>
                      <li className="flex items-center gap-3"><Zap className="text-yellow-400"/> Each boss is stronger than the last. Defeat it to earn a massive score bonus!</li>
                 </ul>
             </div>
@@ -48,3 +48,5 @@ export default function WelcomePage() {
     </div>
   );
 }
+
+    
