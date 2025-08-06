@@ -34,7 +34,6 @@ const BOSS_WIDTH = 80;
 const BOSS_HEIGHT = 80;
 const POWERUP_WIDTH = 30;
 const POWERUP_HEIGHT = 30;
-const PLAYER_SPEED = 7;
 const BULLET_SPEED = 10;
 const ENEMY_BULLET_SPEED = 5;
 const POWERUP_SPEED = 3;
@@ -92,6 +91,7 @@ export default function AstroDefenderPage() {
   const [difficultyExplanation, setDifficultyExplanation] = useState("");
 
   const keysPressed = useRef<Record<string, boolean>>({});
+  const mouseX = useRef(GAME_WIDTH / 2);
   const lastPlayerShotTime = useRef(0);
   const lastEnemySpawnTime = useRef(0);
   const lastEnemyShotTime = useRef(0);
@@ -179,10 +179,8 @@ export default function AstroDefenderPage() {
 
     // Player Movement
     setPlayerPos(prev => {
-      let newX = prev.x;
-      if (keysPressed.current['ArrowLeft']) newX -= PLAYER_SPEED;
-      if (keysPressed.current['ArrowRight']) newX += PLAYER_SPEED;
-      return { ...prev, x: Math.max(0, Math.min(GAME_WIDTH - PLAYER_WIDTH, newX)) };
+        const newX = mouseX.current - PLAYER_WIDTH / 2;
+        return { ...prev, x: Math.max(0, Math.min(GAME_WIDTH - PLAYER_WIDTH, newX)) };
     });
 
     // Player Shooting
@@ -390,10 +388,19 @@ export default function AstroDefenderPage() {
       }
     };
     
+    const handleMouseMove = (e: MouseEvent) => {
+        const gameContainer = document.getElementById('game-container');
+        if (gameContainer) {
+            const rect = gameContainer.getBoundingClientRect();
+            mouseX.current = e.clientX - rect.left;
+        }
+    };
+
     const gameContainer = document.getElementById('game-container');
     if (gameContainer) {
       gameContainer.addEventListener('mousedown', handleMouseDown);
       gameContainer.addEventListener('mouseup', handleMouseUp);
+      gameContainer.addEventListener('mousemove', handleMouseMove);
     }
 
 
@@ -407,6 +414,7 @@ export default function AstroDefenderPage() {
       if (gameContainer) {
         gameContainer.removeEventListener('mousedown', handleMouseDown);
         gameContainer.removeEventListener('mouseup', handleMouseUp);
+        gameContainer.removeEventListener('mousemove', handleMouseMove);
       }
       if (gameLoopRef.current) {
         cancelAnimationFrame(gameLoopRef.current);
@@ -442,9 +450,9 @@ export default function AstroDefenderPage() {
           >
              <h1 className="text-6xl font-bold font-headline text-primary-foreground mb-2">Project K-30</h1>
             <p className="text-muted-foreground mb-4 max-w-sm">
-              Use <kbd>Arrow Keys</kbd> to move. <kbd>Left-click</kbd> to shoot.
+              Move your <kbd>Mouse</kbd> to control the ship. <kbd>Left-click</kbd> to shoot.
               <br />
-              Survive the asteroid field and defeat the boss that appears every 100 points!
+              Survive the asteroid field and defeat the boss that appears every 200 points!
             </p>
             
             <div className="flex flex-col gap-4 mb-6">
@@ -471,7 +479,7 @@ export default function AstroDefenderPage() {
 
       <div
         id="game-container"
-        className="relative overflow-hidden rounded-lg shadow-2xl shadow-primary/20 border-2 border-primary/50"
+        className="relative overflow-hidden rounded-lg shadow-2xl shadow-primary/20 border-2 border-primary/50 cursor-none"
         style={{ width: GAME_WIDTH, height: GAME_HEIGHT }}
       >
         {renderBackground()}
@@ -545,5 +553,7 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
+
+    
 
     

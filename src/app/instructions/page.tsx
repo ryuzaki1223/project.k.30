@@ -21,11 +21,11 @@ export default function WelcomePage() {
         <CardContent>
             <div className="mt-4 p-4 border rounded-md">
                 <h3 className="text-xl font-bold mb-4">Objective</h3>
-                <p className="text-muted-foreground mb-6">Survive the asteroid field for as long as possible, destroy enemies, and defeat the powerful bosses that appear at every 100 points to achieve the highest score!</p>
+                <p className="text-muted-foreground mb-6">Survive the asteroid field for as long as possible, destroy enemies, and defeat the powerful bosses that appear at every 200 points to achieve the highest score!</p>
                 
                 <h3 className="text-xl font-bold mb-4">Controls</h3>
                 <ul className="space-y-3 text-muted-foreground">
-                    <li className="flex items-center gap-3"><Move className="text-primary"/> Use the <kbd>Arrow Keys</kbd> on your keyboard to move your ship left and right.</li>
+                    <li className="flex items-center gap-3"><Mouse className="text-primary"/> Move your <kbd>Mouse</kbd> to control the ship's position.</li>
                     <li className="flex items-center gap-3"><Mouse className="text-primary"/> <kbd>Left-click</kbd> your mouse to fire your ship's laser cannons.</li>
                 </ul>
 
@@ -37,7 +37,7 @@ export default function WelcomePage() {
 
                 <h3 className="text-xl font-bold mt-6 mb-4">The Boss</h3>
                  <ul className="space-y-3 text-muted-foreground">
-                    <li className="flex items-center gap-3"><Zap className="text-yellow-400"/> A powerful boss will appear every 100 points.</li>
+                    <li className="flex items-center gap-3"><Zap className="text-yellow-400"/> A powerful boss will appear every 200 points.</li>
                      <li className="flex items-center gap-3"><Zap className="text-yellow-400"/> Each boss is stronger than the last. Defeat it to earn a massive score bonus!</li>
                 </ul>
             </div>
@@ -49,3 +49,5 @@ export default function WelcomePage() {
     </div>
   );
 }
+
+    
