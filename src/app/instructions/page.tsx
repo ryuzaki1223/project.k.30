@@ -36,17 +36,20 @@ export default function WelcomePage() {
 
                 <h3 className="text-xl font-bold mt-6 mb-4">The Boss</h3>
                  <ul className="space-y-3 text-muted-foreground">
-                    <li className="flex items-center gap-3"><Zap className="text-yellow-400"/> A powerful boss will appear every 100 points.</li>
+                    <li className="flex items-center gap-3"><Zap className="text-yellow-400"/> A powerful boss with a unique ship will appear every 100 points.</li>
                      <li className="flex items-center gap-3"><Zap className="text-yellow-400"/> Each boss is stronger than the last. Defeat it to earn a massive score bonus!</li>
                 </ul>
             </div>
         </CardContent>
       </Card>
-      <Link href="/game" passHref className="mt-6">
-        <Button size="lg" variant="default">Start Mission</Button>
-      </Link>
+      <div className="flex items-center gap-4 mt-6">
+        <Link href="/game" passHref>
+          <Button size="lg" variant="default">Start Mission</Button>
+        </Link>
+        <Link href="/store" passHref>
+          <Button size="lg" variant="secondary">Select Ship</Button>
+        </Link>
+      </div>
     </div>
   );
 }
-
-    

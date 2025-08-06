@@ -8,8 +8,6 @@ import StarfieldBackground from '@/components/game/StarfieldBackground';
 import PlanetaryBackground from '@/components/game/PlanetaryBackground';
 import GameUI from '@/components/game/GameUI';
 import GameOverScreen from '@/components/game/GameOverScreen';
-import { PlayerIcon } from '@/components/icons/PlayerIcon';
-import { EnemyIcon } from '@/components/icons/EnemyIcon';
 import { BossIcon1 } from '@/components/icons/BossIcon1';
 import { BossIcon2 } from '@/components/icons/BossIcon2';
 import { BossIcon3 } from '@/components/icons/BossIcon3';
@@ -20,6 +18,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from '@/components/ui/progress';
 import Link from 'next/link';
+import { availableShips } from '@/lib/ships';
 
 
 const GAME_WIDTH = 480;
@@ -93,6 +92,16 @@ export default function AstroDefenderPage() {
   const shieldTimeoutRef = useRef<NodeJS.Timeout>();
   const shieldIntervalRef = useRef<NodeJS.Timer>();
   const gameLoopRef = useRef<number>();
+
+  const [PlayerIcon, setPlayerIcon] = useState(() => availableShips[0].component);
+
+  useEffect(() => {
+    const selectedShipId = localStorage.getItem('selectedShip') || 'stinger';
+    const selectedShip = availableShips.find(ship => ship.id === selectedShipId);
+    if (selectedShip) {
+      setPlayerIcon(() => selectedShip.component);
+    }
+  }, []);
 
   useEffect(() => {
     if (showBossWarning) {
@@ -168,7 +177,7 @@ export default function AstroDefenderPage() {
     }
 
     const nextBossScore = bossLevel.current * BOSS_SPAWN_INTERVAL;
-    if (!boss && !showBossWarning && score >= nextBossScore - 10 && score < nextBossScore) {
+    if (!boss && !showBossWarning && score >= nextBossScore - 20 && score < nextBossScore) {
         triggerBossWarning();
     }
 
@@ -213,7 +222,7 @@ export default function AstroDefenderPage() {
         if (newX <= 0 || newX >= GAME_WIDTH - b.width) {
             b.vx *= -1;
         }
-        let newY = b.y < 50 ? b.y + 1 : 50;
+        let newY = b.y < 30 ? b.y + 1 : 30;
         
         if (Date.now() - lastBossShotTime.current > BOSS_SHOOT_DELAY) {
             lastBossShotTime.current = Date.now();
@@ -229,50 +238,57 @@ export default function AstroDefenderPage() {
     setPowerUps(p => p.map(pu => ({ ...pu, y: pu.y + POWERUP_SPEED })).filter(pu => pu.y < GAME_HEIGHT));
     
     // Collision Detection
-    const newBullets: GameObject[] = [];
+    const bulletsToRemove: number[] = [];
+    const enemiesToRemove: number[] = [];
 
-    setEnemies(prevEnemies => {
-      return prevEnemies.filter(enemy => {
-        const hit = bullets.some(bullet => {
-          const collision = bullet.x < enemy.x + enemy.width &&
-            bullet.x + bullet.width > enemy.x &&
-            bullet.y < enemy.y + enemy.height &&
-            bullet.y + bullet.height > enemy.y;
-          if (collision) newBullets.push(bullet);
-          return collision;
+    bullets.forEach(bullet => {
+        let bulletHit = false;
+
+        enemies.forEach(enemy => {
+            if (bullet.x < enemy.x + enemy.width &&
+                bullet.x + bullet.width > enemy.x &&
+                bullet.y < enemy.y + enemy.height &&
+                bullet.y + bullet.height > enemy.y) {
+                
+                if (!bulletsToRemove.includes(bullet.id)) {
+                    bulletsToRemove.push(bullet.id);
+                }
+                if (!enemiesToRemove.includes(enemy.id)) {
+                    enemiesToRemove.push(enemy.id);
+                }
+                setScore(s => s + 2);
+                bulletHit = true;
+            }
         });
-        if (hit) {
-          setScore(s => s + 2);
-        }
-        return !hit;
-      });
-    });
 
-    if (boss) {
-        bullets.forEach(bullet => {
-            const collision = bullet.x < boss.x + boss.width &&
+        if (bulletHit) return;
+
+        if (boss) {
+            if (bullet.x < boss.x + boss.width &&
                 bullet.x + bullet.width > boss.x &&
                 bullet.y < boss.y + boss.height &&
-                bullet.y + bullet.height > boss.y;
-            
-            if (collision) {
-                newBullets.push(bullet);
+                bullet.y + bullet.height > boss.y) {
+                
+                if (!bulletsToRemove.includes(bullet.id)) {
+                    bulletsToRemove.push(bullet.id);
+                }
+
                 setBoss(b => {
                     if (!b) return null;
                     const newHealth = (b.health || 0) - 1;
                     if (newHealth <= 0) {
-                        setScore(s => s + 10);
+                        setScore(s => s + 10 * bossLevel.current);
                         bossLevel.current += 1;
                         return null;
                     }
                     return { ...b, health: newHealth };
                 });
             }
-        });
-    }
+        }
+    });
 
-
-    setBullets(b => b.filter(bu => !newBullets.find(nb => nb.id === bu.id)));
+    setBullets(b => b.filter(bu => !bulletsToRemove.includes(bu.id)));
+    setEnemies(e => e.filter(en => !enemiesToRemove.includes(en.id)));
 
     const playerRect = { ...playerPos, width: PLAYER_WIDTH, height: PLAYER_HEIGHT };
 
@@ -374,7 +390,7 @@ export default function AstroDefenderPage() {
 
 
     if (gameContainer) {
-      gameContainer.addEventListener('touchstart', handleTouchStart, { passive: false });
+      gameContainer.addEventListener('touchstart', handleTouchStart, { passive: true });
       gameContainer.addEventListener('touchmove', handleTouchMove, { passive: false });
       gameContainer.addEventListener('touchend', handleTouchEnd);
       gameContainer.addEventListener('touchcancel', handleTouchEnd);
@@ -446,10 +462,13 @@ export default function AstroDefenderPage() {
                     </Tabs>
                 </div>
             </div>
-            <div className="flex gap-4">
+            <div className="flex flex-col gap-4 w-full">
               <Button size="lg" onClick={resetGame}>Start Mission</Button>
+              <Link href="/store" passHref>
+                <Button size="lg" variant="secondary" className="w-full">Select Ship</Button>
+              </Link>
               <Link href="/instructions" passHref>
-                <Button size="lg" variant="secondary">Instructions</Button>
+                <Button size="lg" variant="outline" className="w-full">Instructions</Button>
               </Link>
             </div>
           </motion.div>
@@ -528,5 +547,3 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
-
-    

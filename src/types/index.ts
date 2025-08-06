@@ -16,3 +16,9 @@ export interface Enemy extends GameObject {
 export interface PowerUp extends GameObject {
   type: 'health' | 'shield';
 }
+
+export interface PlayerShip {
+  id: string;
+  name: string;
+  component: React.FC;
+}
