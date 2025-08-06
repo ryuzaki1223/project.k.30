@@ -27,7 +27,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, isLoading, onRes
     >
       <Card className="w-full max-w-md text-center">
         <CardHeader>
-          <CardTitle className="text-4xl font-bold font-headline">Mission Failed</CardTitle>
+          <CardTitle className="text-4xl font-bold font-headline">Game Over</CardTitle>
           <CardDescription>Your final score is:</CardDescription>
           <p className="text-5xl font-bold text-primary">{score}</p>
         </CardHeader>
