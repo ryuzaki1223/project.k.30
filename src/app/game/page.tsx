@@ -13,6 +13,7 @@ import { BossIcon2 } from '@/components/icons/BossIcon2';
 import { BossIcon3 } from '@/components/icons/BossIcon3';
 import { HealthIcon } from '@/components/icons/HealthIcon';
 import { ShieldIcon } from '@/components/icons/ShieldIcon';
+import { EnemyIcon } from '@/components/icons/EnemyIcon';
 import type { GameObject, PowerUp, Enemy } from '@/types';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -323,7 +324,7 @@ export default function AstroDefenderPage() {
 
     enemyBullets.forEach(bullet => {
       if (playerRect.x < bullet.x + bullet.width && playerRect.x + playerRect.width > bullet.x &&
-          playerRect.y < bullet.y + bullet.height && playerRect.y + bullet.height > bullet.y) {
+          playerRect.y < bullet.y + bullet.height && playerRect.y + playerRect.height > bullet.y) {
         handlePlayerHit();
         setEnemyBullets(eb => eb.filter(b => b.id !== bullet.id));
       }
