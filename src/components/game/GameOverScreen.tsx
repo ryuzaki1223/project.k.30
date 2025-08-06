@@ -12,6 +12,21 @@ interface GameOverScreenProps {
 }
 
 const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestart }) => {
+
+  const getTitle = () => {
+    if (score >= 1000) {
+      return "You're a Savior";
+    }
+    if (score >= 500) {
+      return "You're a Genius";
+    }
+    if (score >= 200) {
+      return "You're a Destroyer";
+    }
+    return 'Game Over';
+  }
+
+
   return (
     <motion.div
       initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
@@ -21,7 +36,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestart }) => 
     >
       <Card className="w-full max-w-md text-center">
         <CardHeader>
-          <CardTitle className="text-4xl font-bold font-headline">Game Over</CardTitle>
+          <CardTitle className="text-4xl font-bold font-headline">{getTitle()}</CardTitle>
           <CardDescription>Your final score is:</CardDescription>
           <p className="text-5xl font-bold text-primary">{score}</p>
         </CardHeader>
