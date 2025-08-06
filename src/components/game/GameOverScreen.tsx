@@ -5,7 +5,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { HighScore } from '@/lib/firebase';
 import { Loader2, Zap } from 'lucide-react';
 
 interface GameOverScreenProps {
@@ -13,11 +12,9 @@ interface GameOverScreenProps {
   isLoading: boolean;
   onRestart: () => void;
   aiExplanation: string;
-  difficulty: 'easy' | 'medium' | 'hard';
-  highScores: HighScore[];
 }
 
-const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, isLoading, onRestart, aiExplanation, difficulty, highScores }) => {
+const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, isLoading, onRestart, aiExplanation }) => {
   return (
     <motion.div
       initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}

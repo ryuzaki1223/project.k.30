@@ -15,7 +15,6 @@ import { SaviorBossIcon } from '@/components/icons/SaviorBossIcon';
 import { HealthIcon } from '@/components/icons/HealthIcon';
 import { ShieldIcon } from '@/components/icons/ShieldIcon';
 import type { GameObject, PowerUp, Enemy } from '@/types';
-import { signIn, saveScore, getHighScores, HighScore } from '@/lib/firebase';
 import { adjustDifficulty } from '@/ai/flows/dynamic-difficulty-tuning';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
@@ -67,7 +66,6 @@ const planetLevels = [
 
 export default function AstroDefenderPage() {
   const [gameState, setGameState] = useState<GameState>('menu');
-  const [userId, setUserId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
@@ -81,11 +79,10 @@ export default function AstroDefenderPage() {
   const [bullets, setBullets] = useState<GameObject[]>([]);
   const [enemyBullets, setEnemyBullets] = useState<GameObject[]>([]);
   const [powerUps, setPowerUps] = useState<PowerUp[]>([]);
-  const [isLoading, setIsLoading] = useState({ ai: false, scores: false });
+  const [isLoading, setIsLoading] = useState({ ai: false });
   const [boss, setBoss] = useState<Enemy | null>(null);
   const [showBossWarning, setShowBossWarning] = useState(false);
   const bossLevel = useRef(1);
-  const [highScores, setHighScores] = useState<HighScore[]>([]);
   
   const [enemySpawnDelay, setEnemySpawnDelay] = useState(difficultySettings.medium.initialSpawnDelay);
   const [difficultyExplanation, setDifficultyExplanation] = useState("");
@@ -123,46 +120,14 @@ export default function AstroDefenderPage() {
     lastPowerUpSpawnTime.current = 0;
     setGameState('playing');
   }, [difficulty]);
-
-  useEffect(() => {
-    const handleSignIn = async () => {
-      try {
-        const user = await signIn();
-        if (user) {
-          setUserId(user.uid);
-        }
-      } catch (error) {
-        toast({
-          variant: "destructive",
-          title: "Firebase Auth Error",
-          description: "Could not sign in anonymously. High scores will not be saved.",
-        });
-      }
-    };
-    handleSignIn();
-  }, [toast]);
   
   const handleGameOver = useCallback(async () => {
     setGameState('gameOver');
     if (shieldTimeoutRef.current) clearTimeout(shieldTimeoutRef.current);
     if (shieldIntervalRef.current) clearInterval(shieldIntervalRef.current);
-    if (userId) {
-       await saveScore(userId, score, difficulty);
-    } else {
-       toast({
-          variant: "destructive",
-          title: "Not Signed In",
-          description: "Cannot save score.",
-        });
-    }
    
-    setIsLoading({ ai: true, scores: true });
-    
-    getHighScores(difficulty)
-        .then(setHighScores)
-        .catch(() => toast({ variant: "destructive", title: "Error", description: "Could not load high scores." }))
-        .finally(() => setIsLoading(prev => ({ ...prev, scores: false })));
-      
+    setIsLoading({ ai: true });
+          
     const { minSpawnDelay, maxSpawnDelay } = difficultySettings[difficulty];
     adjustDifficulty({ playerScore: score, enemySpawnDelay, playerHealth, minSpawnDelay, maxSpawnDelay })
       .then(res => {
@@ -170,9 +135,9 @@ export default function AstroDefenderPage() {
         setDifficultyExplanation(res.explanation);
       })
       .catch(() => toast({ variant: "destructive", title: "Error", description: "AI difficulty tuner failed." }))
-      .finally(() => setIsLoading(prev => ({...prev, ai: false })));
+      .finally(() => setIsLoading({ ai: false }));
 
-  }, [userId, score, enemySpawnDelay, playerHealth, toast, difficulty]);
+  }, [score, enemySpawnDelay, playerHealth, toast, difficulty]);
 
   const gameLoop = useCallback(() => {
     if (gameState !== 'playing') return;
@@ -541,11 +506,9 @@ export default function AstroDefenderPage() {
           {gameState === 'gameOver' && (
              <GameOverScreen
               score={score}
-              isLoading={isLoading.ai || isLoading.scores}
+              isLoading={isLoading.ai}
               onRestart={resetGame}
               aiExplanation={difficultyExplanation}
-              difficulty={difficulty}
-              highScores={highScores}
             />
           )}
         </AnimatePresence>
