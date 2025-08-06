@@ -5,8 +5,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Mouse, Move, Zap, Shield, Heart } from 'lucide-react';
+import { Keyboard, Smartphone, Zap, Shield, Heart } from 'lucide-react';
 
 
 export default function WelcomePage() {
@@ -25,8 +24,8 @@ export default function WelcomePage() {
                 
                 <h3 className="text-xl font-bold mb-4">Controls</h3>
                 <ul className="space-y-3 text-muted-foreground">
-                    <li className="flex items-center gap-3"><Mouse className="text-primary"/> Move your <kbd>Mouse</kbd> to control the ship's position.</li>
-                    <li className="flex items-center gap-3"><Mouse className="text-primary"/> <kbd>Left-click</kbd> your mouse to fire your ship's laser cannons.</li>
+                    <li className="flex items-center gap-3"><Keyboard className="text-primary"/> Use <kbd>Arrow Keys</kbd> to move and <kbd>Spacebar</kbd> to shoot.</li>
+                    <li className="flex items-center gap-3"><Smartphone className="text-primary"/> On mobile, drag your finger to move the ship. It will fire automatically.</li>
                 </ul>
 
                 <h3 className="text-xl font-bold mt-6 mb-4">Power-Ups</h3>
@@ -49,5 +48,3 @@ export default function WelcomePage() {
     </div>
   );
 }
-
-    

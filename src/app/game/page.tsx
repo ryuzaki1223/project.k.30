@@ -83,7 +83,7 @@ export default function AstroDefenderPage() {
   const [enemySpawnDelay, setEnemySpawnDelay] = useState(difficultySettings.medium.initialSpawnDelay);
 
   const keysPressed = useRef<Record<string, boolean>>({});
-  const mouseX = useRef(GAME_WIDTH / 2);
+  const playerTouchRef = useRef<{x: number, y: number} | null>(null);
   const lastPlayerShotTime = useRef(0);
   const lastEnemySpawnTime = useRef(0);
   const lastEnemyShotTime = useRef(0);
@@ -126,13 +126,29 @@ export default function AstroDefenderPage() {
     if (gameState !== 'playing') return;
 
     // Player Movement
-    setPlayerPos(prev => {
-        const newX = mouseX.current - PLAYER_WIDTH / 2;
-        return { ...prev, x: Math.max(0, Math.min(GAME_WIDTH - PLAYER_WIDTH, newX)) };
+     setPlayerPos(prev => {
+      let newX = prev.x;
+      let newY = prev.y;
+      
+      if (playerTouchRef.current) {
+        newX = playerTouchRef.current.x - PLAYER_WIDTH / 2;
+        newY = playerTouchRef.current.y - PLAYER_HEIGHT / 2;
+      } else {
+        const playerSpeed = 7;
+        if (keysPressed.current['ArrowLeft']) newX -= playerSpeed;
+        if (keysPressed.current['ArrowRight']) newX += playerSpeed;
+        if (keysPressed.current['ArrowUp']) newY -= playerSpeed;
+        if (keysPressed.current['ArrowDown']) newY += playerSpeed;
+      }
+      
+      return { 
+        x: Math.max(0, Math.min(GAME_WIDTH - PLAYER_WIDTH, newX)),
+        y: Math.max(0, Math.min(GAME_HEIGHT - PLAYER_HEIGHT, newY))
+      };
     });
 
     // Player Shooting
-    if (keysPressed.current['mouse0'] && Date.now() - lastPlayerShotTime.current > PLAYER_SHOOT_DELAY) {
+    if ((keysPressed.current[' '] || playerTouchRef.current) && Date.now() - lastPlayerShotTime.current > PLAYER_SHOOT_DELAY) {
       lastPlayerShotTime.current = Date.now();
       setBullets(b => [...b, { id: Date.now(), x: playerPos.x + PLAYER_WIDTH / 2 - 2.5, y: playerPos.y, width: 5, height: 20 }]);
     }
@@ -325,32 +341,38 @@ export default function AstroDefenderPage() {
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     
-    const handleMouseDown = (e: MouseEvent) => {
-      if (e.button === 0) {
-        keysPressed.current['mouse0'] = true;
-      }
-    };
-    const handleMouseUp = (e: MouseEvent) => {
-      if (e.button === 0) {
-        keysPressed.current['mouse0'] = false;
-      }
-    };
-    
-    const handleMouseMove = (e: MouseEvent) => {
-        const gameContainer = document.getElementById('game-container');
-        if (gameContainer) {
+    const gameContainer = document.getElementById('game-container');
+
+    const handleTouchStart = (e: TouchEvent) => {
+        if (e.touches[0] && gameContainer) {
             const rect = gameContainer.getBoundingClientRect();
-            mouseX.current = e.clientX - rect.left;
+            playerTouchRef.current = {
+                x: e.touches[0].clientX - rect.left,
+                y: e.touches[0].clientY - rect.top,
+            };
         }
     };
+    const handleTouchMove = (e: TouchEvent) => {
+        if (e.touches[0] && gameContainer) {
+            e.preventDefault();
+            const rect = gameContainer.getBoundingClientRect();
+             playerTouchRef.current = {
+                x: e.touches[0].clientX - rect.left,
+                y: e.touches[0].clientY - rect.top,
+            };
+        }
+    };
+    const handleTouchEnd = () => {
+        playerTouchRef.current = null;
+    };
 
-    const gameContainer = document.getElementById('game-container');
+
     if (gameContainer) {
-      gameContainer.addEventListener('mousedown', handleMouseDown);
-      gameContainer.addEventListener('mouseup', handleMouseUp);
-      gameContainer.addEventListener('mousemove', handleMouseMove);
+      gameContainer.addEventListener('touchstart', handleTouchStart, { passive: false });
+      gameContainer.addEventListener('touchmove', handleTouchMove, { passive: false });
+      gameContainer.addEventListener('touchend', handleTouchEnd);
+      gameContainer.addEventListener('touchcancel', handleTouchEnd);
     }
-
 
     if (gameState === 'playing') {
       gameLoopRef.current = requestAnimationFrame(gameLoop);
@@ -360,9 +382,10 @@ export default function AstroDefenderPage() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       if (gameContainer) {
-        gameContainer.removeEventListener('mousedown', handleMouseDown);
-        gameContainer.removeEventListener('mouseup', handleMouseUp);
-        gameContainer.removeEventListener('mousemove', handleMouseMove);
+        gameContainer.removeEventListener('touchstart', handleTouchStart);
+        gameContainer.removeEventListener('touchmove', handleTouchMove);
+        gameContainer.removeEventListener('touchend', handleTouchEnd);
+        gameContainer.removeEventListener('touchcancel', handleTouchEnd);
       }
       if (gameLoopRef.current) {
         cancelAnimationFrame(gameLoopRef.current);
@@ -398,7 +421,9 @@ export default function AstroDefenderPage() {
           >
              <h1 className="text-6xl font-bold font-headline text-primary-foreground mb-2">Project K-30</h1>
             <p className="text-muted-foreground mb-4 max-w-sm">
-              Move your <kbd>Mouse</kbd> to control the ship. <kbd>Left-click</kbd> to shoot.
+              Use <kbd>Arrow Keys</kbd> to move and <kbd>Spacebar</kbd> to shoot.
+              <br />
+              On mobile, drag to move and shoot.
               <br />
               Survive the asteroid field and defeat the boss that appears every 200 points!
             </p>
@@ -427,8 +452,8 @@ export default function AstroDefenderPage() {
 
       <div
         id="game-container"
-        className="relative overflow-hidden rounded-lg shadow-2xl shadow-primary/20 border-2 border-primary/50 cursor-none"
-        style={{ width: GAME_WIDTH, height: GAME_HEIGHT }}
+        className="relative overflow-hidden rounded-lg shadow-2xl shadow-primary/20 border-2 border-primary/50"
+        style={{ width: GAME_WIDTH, height: GAME_HEIGHT, touchAction: 'none' }}
       >
         {renderBackground()}
         
@@ -497,5 +522,3 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
-
-    
