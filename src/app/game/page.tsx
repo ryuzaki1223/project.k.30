@@ -126,25 +126,21 @@ export default function AstroDefenderPage() {
     if (gameState !== 'playing') return;
 
     // Player Movement
-     setPlayerPos(prev => {
-      let newX = prev.x;
-      let newY = prev.y;
-      
-      if (playerTouchRef.current) {
-        newX = playerTouchRef.current.x - PLAYER_WIDTH / 2;
-        newY = playerTouchRef.current.y - PLAYER_HEIGHT / 2;
-      } else {
+    setPlayerPos(prev => {
+        let newX = prev.x;
         const playerSpeed = 7;
-        if (keysPressed.current['ArrowLeft']) newX -= playerSpeed;
-        if (keysPressed.current['ArrowRight']) newX += playerSpeed;
-        if (keysPressed.current['ArrowUp']) newY -= playerSpeed;
-        if (keysPressed.current['ArrowDown']) newY += playerSpeed;
-      }
-      
-      return { 
-        x: Math.max(0, Math.min(GAME_WIDTH - PLAYER_WIDTH, newX)),
-        y: Math.max(0, Math.min(GAME_HEIGHT - PLAYER_HEIGHT, newY))
-      };
+
+        if (playerTouchRef.current) {
+            newX = playerTouchRef.current.x - PLAYER_WIDTH / 2;
+        } else {
+            if (keysPressed.current['ArrowLeft']) newX -= playerSpeed;
+            if (keysPressed.current['ArrowRight']) newX += playerSpeed;
+        }
+
+        return {
+            x: Math.max(0, Math.min(GAME_WIDTH - PLAYER_WIDTH, newX)),
+            y: prev.y // Y position is fixed
+        };
     });
 
     // Player Shooting
@@ -169,7 +165,6 @@ export default function AstroDefenderPage() {
     if (!boss && score > 0 && score >= nextBossScore) {
         setShowBossWarning(false);
         setEnemies([]);
-        setPlayerPos({ x: GAME_WIDTH / 2 - PLAYER_WIDTH / 2, y: GAME_HEIGHT - 70 });
         const bossHealth = (3 * MAX_PLAYER_HEALTH) * bossLevel.current;
         setBoss({
             id: Date.now(),
@@ -301,7 +296,7 @@ export default function AstroDefenderPage() {
 
     enemyBullets.forEach(bullet => {
       if (playerRect.x < bullet.x + bullet.width && playerRect.x + playerRect.width > bullet.x &&
-          playerRect.y < bullet.y + bullet.height && playerRect.y + playerRect.height > bullet.y) {
+          playerRect.y < bullet.y + bullet.height && playerRect.y + bullet.height > bullet.y) {
         handlePlayerHit();
         setEnemyBullets(eb => eb.filter(b => b.id !== bullet.id));
       }
@@ -522,3 +517,5 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
+
+    
