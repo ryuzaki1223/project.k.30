@@ -10,7 +10,7 @@ import { Lock, Unlock, ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
-const totalLevels = 10;
+const levelNames = ["C", "C#", "C++", "PHP", "Ruby", "Java", "Swift", "Python", "Golang", "JavaScript"];
 const scorePerLevel = 500;
 
 export default function LevelsPage() {
@@ -44,7 +44,7 @@ export default function LevelsPage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4 p-4">
-              {Array.from({ length: totalLevels }).map((_, i) => {
+              {levelNames.map((name, i) => {
                 const level = i + 1;
                 const scoreNeeded = (level - 1) * scorePerLevel;
                 const isUnlocked = highScore >= scoreNeeded;
@@ -59,7 +59,7 @@ export default function LevelsPage() {
                   >
                     <div className="flex flex-col items-center gap-2">
                         {isUnlocked ? <Unlock className="text-primary" /> : <Lock />}
-                        <h3 className="font-bold font-headline text-xl">Level {level}</h3>
+                        <h3 className="font-bold font-headline text-xl">{name}</h3>
                         <p className="text-xs">
                         {isUnlocked ? "Unlocked" : `Needs ${scoreNeeded} score`}
                         </p>
