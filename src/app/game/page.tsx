@@ -19,7 +19,6 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from '@/components/ui/progress';
 import Link from 'next/link';
-import { textToSpeechMulti, TextToSpeechMultiInput, TextToSpeechMultiOutput } from '@/ai/flows/tts-multi-sound-flow';
 
 
 const GAME_WIDTH = 480;
@@ -80,8 +79,6 @@ export default function AstroDefenderPage() {
   const [boss, setBoss] = useState<Enemy | null>(null);
   const [showBossWarning, setShowBossWarning] = useState(false);
   
-  const [sounds, setSounds] = useState<TextToSpeechMultiOutput["sounds"]>({});
-
   const bossLevel = useRef(1);
   const [enemySpawnDelay, setEnemySpawnDelay] = useState(difficultySettings.medium.initialSpawnDelay);
 
@@ -96,48 +93,11 @@ export default function AstroDefenderPage() {
   const shieldIntervalRef = useRef<NodeJS.Timer>();
   const gameLoopRef = useRef<number>();
 
-  const audioRefs = useRef<Record<string, HTMLAudioElement | null>>({
-    bossWarning: null,
-    shoot: null,
-    explosion: null,
-    powerup: null,
-  });
-
-  const playSound = useCallback((sound: keyof typeof audioRefs.current) => {
-    const audio = audioRefs.current[sound];
-    if (audio) {
-      audio.currentTime = 0;
-      audio.play().catch(e => console.error("Audio play failed:", e));
-    }
-  }, []);
-
-  const generateSounds = useCallback(async () => {
-    const soundRequests: TextToSpeechMultiInput = {
-      sounds: [
-        { key: "bossWarning", text: "Warning, a powerful enemy is approaching" },
-        { key: "shoot", text: "pew" },
-        { key: "explosion", text: "boom" },
-        { key: "powerup", text: "ding" },
-      ]
-    };
-    try {
-      const response = await textToSpeechMulti(soundRequests);
-      setSounds(response.sounds);
-    } catch (error) {
-      console.error(`Failed to generate sounds, gameplay will continue without them. Error:`, error);
-    }
-  }, []);
-
   useEffect(() => {
-    generateSounds();
-  }, [generateSounds]);
-
-
-  useEffect(() => {
-    if (showBossWarning && sounds.bossWarning) {
-      playSound('bossWarning');
+    if (showBossWarning) {
+      setTimeout(() => setShowBossWarning(false), 3000); 
     }
-  }, [showBossWarning, sounds.bossWarning, playSound]);
+  }, [showBossWarning]);
 
   const triggerBossWarning = useCallback(() => {
     setShowBossWarning(true);
@@ -197,7 +157,6 @@ export default function AstroDefenderPage() {
     if ((keysPressed.current[' '] || playerTouchRef.current) && Date.now() - lastPlayerShotTime.current > PLAYER_SHOOT_DELAY) {
       lastPlayerShotTime.current = Date.now();
       setBullets(b => [...b, { id: Date.now(), x: playerPos.x + PLAYER_WIDTH / 2 - 2.5, y: playerPos.y, width: 5, height: 20 }]);
-      playSound('shoot');
     }
     
     // Enemy Spawning
@@ -283,7 +242,6 @@ export default function AstroDefenderPage() {
         });
         if (hit) {
           setScore(s => s + 2);
-          playSound('explosion');
         }
         return !hit;
       });
@@ -304,7 +262,6 @@ export default function AstroDefenderPage() {
                     if (newHealth <= 0) {
                         setScore(s => s + 10);
                         bossLevel.current += 1;
-                        playSound('explosion');
                         return null;
                     }
                     return { ...b, health: newHealth };
@@ -329,7 +286,6 @@ export default function AstroDefenderPage() {
       const newHealth = playerHealth - 1;
       setPlayerHealth(newHealth);
       if (newHealth <= 0) {
-        playSound('explosion');
         handleGameOver();
       }
     };
@@ -377,13 +333,12 @@ export default function AstroDefenderPage() {
                 if(shieldIntervalRef.current) clearInterval(shieldIntervalRef.current);
             }, SHIELD_DURATION);
         }
-        playSound('powerup');
         setPowerUps(p => p.filter(pu => pu.id !== powerUp.id));
       }
     });
 
     gameLoopRef.current = requestAnimationFrame(gameLoop);
-  }, [gameState, playerPos, bullets, enemies, enemyBullets, enemySpawnDelay, handleGameOver, playerHealth, playerHasShield, powerUps, difficulty, boss, score, showBossWarning, triggerBossWarning, playSound]);
+  }, [gameState, playerPos, bullets, enemies, enemyBullets, enemySpawnDelay, handleGameOver, playerHealth, playerHasShield, powerUps, difficulty, boss, score, showBossWarning, triggerBossWarning]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => { keysPressed.current[e.key] = true; };
@@ -500,11 +455,6 @@ export default function AstroDefenderPage() {
         )}
       </AnimatePresence>
       
-      {Object.entries(sounds).map(([key, sound]) => (
-        <audio key={key} ref={el => audioRefs.current[key as keyof typeof audioRefs.current] = el} src={sound?.media} />
-      ))}
-
-
       <div
         id="game-container"
         className="relative overflow-hidden rounded-lg shadow-2xl shadow-primary/20 border-2 border-primary/50"
