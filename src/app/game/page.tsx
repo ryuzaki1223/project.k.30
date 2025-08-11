@@ -473,7 +473,7 @@ export default function AstroDefenderPage() {
                 </div>
             </div>
             <div className="flex flex-col gap-4 w-full">
-              <Button size="lg" onClick={resetGame}>READY UP</Button>
+              <Button size="lg" onClick={resetGame}>Start</Button>
             </div>
           </motion.div>
         )}
