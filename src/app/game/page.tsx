@@ -286,7 +286,7 @@ export default function AstroDefenderPage() {
                     if (!b) return null;
                     const newHealth = (b.health || 0) - 1;
                     if (newHealth <= 0) {
-                        setScore(s => s + 10 * bossLevel.current);
+                        setScore(s => s + 20);
                         bossLevel.current += 1;
                         setBossDefeated(true);
                         return null;
@@ -551,5 +551,3 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
-
-    
