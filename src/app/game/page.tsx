@@ -185,7 +185,7 @@ export default function AstroDefenderPage() {
     }
 
     const nextBossScore = bossLevel.current * BOSS_SPAWN_INTERVAL;
-    if (!boss && bossDefeated && !showBossWarning && score >= nextBossScore - 20 && score < nextBossScore) {
+    if (!boss && bossDefeated && !showBossWarning && score >= nextBossScore - 10 && score < nextBossScore) {
         triggerBossWarning();
     }
 
@@ -551,3 +551,5 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
+
+    

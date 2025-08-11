@@ -59,3 +59,5 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestart }) => 
 };
 
 export default GameOverScreen;
+
+    
