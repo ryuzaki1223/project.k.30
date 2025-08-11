@@ -27,7 +27,9 @@ export default function SplashPage() {
           className="flex flex-col items-center justify-center z-10"
           transition={{ duration: 1, ease: "easeInOut" }}
         >
-          <ProjectK30Logo />
+          <div className="w-[300px] md:w-[450px]">
+            <ProjectK30Logo />
+          </div>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0, transition: { delay: 1, duration: 0.8 } }}

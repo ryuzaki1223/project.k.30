@@ -1,6 +1,7 @@
+
 export function ProjectK30Logo() {
     return (
-        <svg width="450" height="200" viewBox="0 0 450 200" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 450 200" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
             <defs>
                 <linearGradient id="project-k30-blue-grad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stopColor="#00E5FF" />
