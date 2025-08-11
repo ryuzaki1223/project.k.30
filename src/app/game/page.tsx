@@ -81,6 +81,7 @@ export default function AstroDefenderPage() {
   const [showBossWarning, setShowBossWarning] = useState(false);
   
   const bossLevel = useRef(1);
+  const [bossDefeated, setBossDefeated] = useState(true);
   const [enemySpawnDelay, setEnemySpawnDelay] = useState(difficultySettings.medium.initialSpawnDelay);
 
   const keysPressed = useRef<Record<string, boolean>>({});
@@ -129,6 +130,7 @@ export default function AstroDefenderPage() {
     setBoss(null);
     setShowBossWarning(false);
     bossLevel.current = 1;
+    setBossDefeated(true);
     setEnemySpawnDelay(difficultySettings[difficulty].initialSpawnDelay);
     lastPlayerShotTime.current = 0;
     lastEnemySpawnTime.current = 0;
@@ -183,14 +185,15 @@ export default function AstroDefenderPage() {
     }
 
     const nextBossScore = bossLevel.current * BOSS_SPAWN_INTERVAL;
-    if (!boss && !showBossWarning && score >= nextBossScore - 20 && score < nextBossScore) {
+    if (!boss && bossDefeated && !showBossWarning && score >= nextBossScore - 20 && score < nextBossScore) {
         triggerBossWarning();
     }
 
-     // Boss Spawning
-    if (!boss && score > 0 && score >= nextBossScore) {
+    // Boss Spawning
+    if (!boss && bossDefeated && score > 0 && score >= nextBossScore) {
         setShowBossWarning(false);
         setEnemies([]);
+        setBossDefeated(false);
         const bossHealth = (3 * MAX_PLAYER_HEALTH) * bossLevel.current;
         setBoss({
             id: Date.now(),
@@ -285,6 +288,7 @@ export default function AstroDefenderPage() {
                     if (newHealth <= 0) {
                         setScore(s => s + 10 * bossLevel.current);
                         bossLevel.current += 1;
+                        setBossDefeated(true);
                         return null;
                     }
                     return { ...b, health: newHealth };
@@ -361,7 +365,7 @@ export default function AstroDefenderPage() {
     });
 
     gameLoopRef.current = requestAnimationFrame(gameLoop);
-  }, [gameState, playerPos, bullets, enemies, enemyBullets, enemySpawnDelay, handleGameOver, playerHealth, playerHasShield, powerUps, difficulty, boss, score, showBossWarning, triggerBossWarning]);
+  }, [gameState, playerPos, bullets, enemies, enemyBullets, enemySpawnDelay, handleGameOver, playerHealth, playerHasShield, powerUps, difficulty, boss, score, showBossWarning, triggerBossWarning, bossDefeated]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => { keysPressed.current[e.key] = true; };
@@ -547,3 +551,5 @@ export default function AstroDefenderPage() {
     </div>
   );
 }
+
+    
