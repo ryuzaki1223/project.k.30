@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { availableShips } from '@/lib/ships';
 import { cn } from '@/lib/utils';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, ArrowLeft } from 'lucide-react';
 import StarfieldBackground from '@/components/game/StarfieldBackground';
 
 export default function StorePage() {
@@ -33,10 +33,13 @@ export default function StorePage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4 relative overflow-hidden">
         <StarfieldBackground animate={true} />
-        <div className="z-10 flex flex-col items-center">
+        <div className="z-10 flex flex-col items-center w-full">
             <Card className="w-full max-w-4xl bg-card/70 backdrop-blur-sm">
-                <CardHeader className="text-center">
-                <CardTitle className="text-4xl font-bold font-headline">Select Your Ship</CardTitle>
+                <CardHeader className="text-center relative">
+                  <Button variant="ghost" size="icon" onClick={() => router.back()} className="absolute left-4 top-4">
+                      <ArrowLeft />
+                  </Button>
+                  <CardTitle className="text-4xl font-bold font-headline">Select Your Ship</CardTitle>
                 </CardHeader>
                 <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-4">

@@ -35,7 +35,7 @@ export default function LevelsPage() {
         <Card className="w-full bg-card/70 backdrop-blur-sm">
           <CardHeader className="text-center relative">
             <Link href="/instructions" passHref className="absolute left-4 top-4">
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" onClick={() => router.back()}>
                     <ArrowLeft />
                 </Button>
             </Link>
