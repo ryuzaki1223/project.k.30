@@ -44,7 +44,7 @@ export default function WelcomePage() {
       </Card>
       <div className="flex items-center gap-4 mt-6">
         <Link href="/game" passHref>
-          <Button size="lg" variant="default">READY UP</Button>
+          <Button size="lg" variant="default">Start Game</Button>
         </Link>
         <Link href="/levels" passHref>
           <Button size="lg" variant="secondary">Levels</Button>
